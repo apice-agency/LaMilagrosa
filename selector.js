@@ -31,6 +31,8 @@ function elegir(boton) {
   }
   const desdeMiniatura = entra.getBoundingClientRect();
   const desdeGrande = sale.getBoundingClientRect();
+  entra.sizes = "(max-width: 650px) 72vw, 43vw";
+  sale.sizes = "(max-width: 650px) 17vw, 10vw";
   grande.replaceChildren(entra);
   boton.replaceChildren(sale);
   boton.setAttribute("aria-label", "Elegir " + sale.alt);
@@ -46,6 +48,9 @@ const inicial = pizzas.find(pizza => pizza.id === "tres-quesos");
 for (const pizza of [inicial, ...pizzas.filter(item => item !== inicial)]) {
   const nombre = pizza.name;
   const imagen = new Image();
+  imagen.sizes = pizza === inicial ? "(max-width: 650px) 72vw, 43vw" : "(max-width: 650px) 17vw, 10vw";
+  imagen.srcset = `${pizzaThumbnail(pizza)} 192w, ${pizza.image} 800w`;
+  imagen.decoding = "async";
   imagen.src = pizza.image;
   imagen.alt = nombre;
   if (!grande.firstElementChild) {

@@ -32,7 +32,9 @@ pizzas.forEach(({name}, index) => {
   thumb.title = name;
   thumb.setAttribute("aria-label", "Elegir " + name);
   const image = new Image();
-  image.src = photo(index);
+  image.loading = "lazy";
+  image.decoding = "async";
+  image.src = pizzaThumbnail(pizzas[index]);
   image.alt = "";
   thumb.append(image);
   thumb.onclick = () => selectPizza(index);

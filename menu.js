@@ -3,7 +3,7 @@ const pizzas = [
   {
     "id": "cantimpalo-picante",
     "name": "Cantimpalo",
-    "image": "assets/cantimpalo-picante.png",
+    "image": "assets/cantimpalo-picante.webp",
     "description": "Salsa de pimientos asados, Mozzarella, Cantimpalo, Mascarpone, Ají molido y Pimienta.",
     "price": 18500,
     "ingredients": [
@@ -18,7 +18,7 @@ const pizzas = [
   {
     "id": "tres-quesos",
     "name": "Tres quesos",
-    "image": "assets/tres-quesos.png",
+    "image": "assets/tres-quesos.webp",
     "description": "Salsa roquefort, Reggianito, Tomate, Mozzarella, Roquefort, Pimienta negra y Aceite ahumado.",
     "price": 16500,
     "ingredients": [
@@ -34,7 +34,7 @@ const pizzas = [
   {
     "id": "prosciutto-e-funghi",
     "name": "Jamón y champiñones",
-    "image": "assets/prosciutto-e-funghi.png",
+    "image": "assets/prosciutto-e-funghi.webp",
     "description": "Salsa de hongos, Mozzarella, Champiñones grillados, Jamón cocido, Perejil fresco, Aceite de oliva y Pimienta.",
     "price": 20000,
     "ingredients": [
@@ -50,7 +50,7 @@ const pizzas = [
   {
     "id": "muzza",
     "name": "Muzza",
-    "image": "assets/muzza.png",
+    "image": "assets/muzza.webp",
     "description": "Tomate, Mozzarella, Orégano, Pasta de aceitunas y Frutos secos, Pimienta y Aceite de oliva.",
     "price": 15500,
     "ingredients": [
@@ -65,7 +65,7 @@ const pizzas = [
   {
     "id": "fugazzeta",
     "name": "Fugazzetta",
-    "image": "assets/fugazzeta.png",
+    "image": "assets/fugazzeta.webp",
     "description": "Mozzarella, Mix cebollas, Puerro, Pasta de aceitunas y frutos secos, Pimienta, Aceite de oliva y Aceite de ajo.",
     "price": 16500,
     "ingredients": [
@@ -81,7 +81,7 @@ const pizzas = [
   {
     "id": "carbonara",
     "name": "Carbonara",
-    "image": "assets/carbonara.png",
+    "image": "assets/carbonara.webp",
     "description": "Mozzarella, Panceta ahumada, Reggianito, Aceite de oliva, Crema de yema de huevo y Pimienta.",
     "price": 17500,
     "ingredients": [
@@ -109,6 +109,10 @@ for (const pizza of pizzas) {
   pizza.price = Math.round(pizza.price * (100 - discount)) / 100;
 }
 // FIN PROMO
+
+function pizzaThumbnail(pizza) {
+  return `assets/${pizza.id}-mini.webp`;
+}
 
 function pizzaPrice(pizza, quantity = 1) {
   const price = Number.isFinite(pizza.price)

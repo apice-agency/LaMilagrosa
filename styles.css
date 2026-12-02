@@ -41,8 +41,8 @@ header {
   grid-template-rows: auto 1fr;
   min-height: clamp(420px, 48.9vw, 780px);
   padding: clamp(16px, 3vw, 44px) 0 8%;
-  background: url("assets/6-15-Image7.png") center / cover,
-    url("assets/6-15-Background.png") center / cover;
+  background: url("assets/6-15-Image7.webp") center / cover,
+    url("assets/6-15-Background.webp") center / cover;
   color: white;
 }
 
@@ -226,7 +226,7 @@ h3 { font-size: clamp(40px, 7vw, 112px); line-height: 1; }
   gap: clamp(8px, 1.1vw, 18px);
   padding: 0 clamp(14px, 1.4vw, 22px) clamp(32px, 3.15vw, 48px);
 }
-.gallery img { width: 100%; aspect-ratio: 456 / 365; object-fit: cover; }
+.gallery img { width: 100%; height: auto; aspect-ratio: 456 / 365; object-fit: cover; }
 .gallery img:nth-child(2) { object-position: 50% 47%; }
 
 .story {
@@ -236,7 +236,7 @@ h3 { font-size: clamp(40px, 7vw, 112px); line-height: 1; }
   margin: 0 var(--gutter) clamp(32px, 3.1vw, 48px);
 }
 .story p { max-width: 34ch; font-size: clamp(24px, 3.1vw, 46px); line-height: 1.12; }
-.story img { width: 100%; aspect-ratio: 437 / 546; object-fit: cover; object-position: bottom; }
+.story img { width: 100%; height: auto; aspect-ratio: 437 / 546; object-fit: cover; object-position: bottom; }
 
 .cta a {
   justify-content: center;
