@@ -150,9 +150,17 @@ h3 { font-size: clamp(40px, 7vw, 112px); line-height: 1; }
 .pizza-copy { grid-area: copy; }
 #ingredients {
   min-height: 2.3em;
-  max-width: 26ch;
+  max-width: 34ch;
   margin-block: .35em;
   font-size: clamp(20px, 2.1vw, 34px);
+  line-height: 1.15;
+}
+
+#price {
+  margin-block: 0 .5em;
+  color: #8a4a03;
+  font-family: var(--display);
+  font-size: clamp(22px, 2.2vw, 36px);
   line-height: 1.15;
 }
 
@@ -183,7 +191,7 @@ h3 { font-size: clamp(40px, 7vw, 112px); line-height: 1; }
 .choices small { display: block; margin-top: 10px; font-size: clamp(18px, 1.6vw, 24px); }
 
 .preview { grid-area: preview; }
-#large { width: 100%; aspect-ratio: 1; object-fit: contain; }
+#large { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 20px; }
 .controls { justify-content: center; }
 .controls button { width: 40px; height: 44px; font: 28px Arial, sans-serif; }
 .controls .dot { width: clamp(26px, 3vw, 40px); font-size: 0; }

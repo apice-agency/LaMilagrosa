@@ -1,0 +1,125 @@
+#pizza-dialog-price,
+#pizza-customization-unavailable,
+.cart-item-details p,
+#cart-totals p {
+  font: 500 .875rem/1.45 Arial, sans-serif;
+}
+
+#pizza-dialog-price {
+  margin-block: 8px 14px;
+  font-weight: 700;
+}
+
+#pizza-customization {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 6px 10px 10px;
+  border: 1px solid #1c344e33;
+  border-radius: 12px;
+  text-align: start;
+}
+
+#pizza-customization summary {
+  padding: 12px 5px;
+  cursor: pointer;
+  font: 700 .9375rem/1.35 Arial, sans-serif;
+}
+
+#pizza-ingredients {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+  gap: 4px 8px;
+}
+
+#pizza-ingredients label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px;
+  border-radius: 8px;
+  font: .875rem/1.35 Arial, sans-serif;
+  cursor: pointer;
+}
+
+#pizza-ingredients label:hover,
+#pizza-ingredients label:has(input:checked) {
+  background: #eef3f8;
+}
+
+#pizza-ingredients input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+#pizza-ingredients input:focus-visible,
+#cart-items input:focus-visible,
+#pizza-quantity:focus-visible {
+  outline: 3px solid #d98934;
+  outline-offset: 2px;
+}
+
+#cart-dialog {
+  width: min(calc(100% - 24px), 540px);
+}
+
+.cart-item .cart-item-details strong {
+  overflow-wrap: anywhere;
+}
+
+.cart-item-details p {
+  margin-top: 5px;
+}
+
+.cart-item-details .cart-item-price,
+#cart-total {
+  font-weight: 700;
+}
+
+.cart-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cart-item-actions button {
+  min-height: 44px;
+  padding-inline: 9px;
+  border: 1px solid #1c344e44;
+  border-radius: 12px;
+  background: white;
+  font: 700 .8125rem Arial, sans-serif;
+}
+
+.cart-item-actions button:hover {
+  background: #eef3f8;
+}
+
+#cart-totals {
+  display: grid;
+  gap: 4px;
+  margin-block: 14px;
+  text-align: end;
+}
+
+#cart-totals[hidden] {
+  display: none;
+}
+
+#cart-totals #cart-total {
+  font-size: 1rem;
+}
+
+@media (max-width: 490px) {
+  #cart-items .cart-item {
+    grid-template-columns: clamp(44px, 15vw, 70px) minmax(0, 1fr);
+  }
+
+  .cart-item-actions {
+    grid-column: 2;
+  }
+}

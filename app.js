@@ -1,14 +1,5 @@
-// El primer nombre y su descripción provienen de Figma. Los demás son editables.
-const pizzas = [
-  ["Tres quesos", "PizzaGrande", "Salsa de tomate, quesos, tomates, salsa de queso y ajo"],
-  ["Clásica de tomate", "Image2"],
-  ["Especial de la casa", "Image3"],
-  ["Verde fresca", "Image4"],
-  ["Verde y queso", "Image5"],
-  ["Salsa amarilla", "Image6"]
-];
 const get = id => document.getElementById(id);
-const photo = index => "assets/7-44-" + pizzas[index][1] + ".png";
+const photo = index => pizzas[index].image;
 const large = get("large");
 let selected = 0;
 let transition;
@@ -16,11 +7,12 @@ const buttons = [];
 
 function selectPizza(index, animate = true) {
   selected = (index + pizzas.length) % pizzas.length;
-  const [name, , description] = pizzas[selected];
+  const pizza = pizzas[selected];
   large.src = photo(selected);
-  large.alt = "Pizza " + name;
-  get("name").textContent = name;
-  get("ingredients").textContent = description || "";
+  large.alt = "Pizza " + pizza.name;
+  get("name").textContent = pizza.name;
+  get("ingredients").textContent = pizza.description;
+  get("price").replaceChildren(pizzaPrice(pizza));
   buttons.forEach((button, i) => {
     button.setAttribute("aria-pressed", String(i === selected));
     get("dots").children[i].setAttribute("aria-pressed", String(i === selected));
@@ -34,7 +26,7 @@ function selectPizza(index, animate = true) {
   }
 }
 
-pizzas.forEach(([name], index) => {
+pizzas.forEach(({name}, index) => {
   const thumb = document.createElement("button");
   thumb.type = "button";
   thumb.title = name;
@@ -56,7 +48,7 @@ pizzas.forEach(([name], index) => {
 });
 get("next").onclick = () => selectPizza(selected + 1);
 get("prev").onclick = () => selectPizza(selected - 1);
-selectPizza(0, false);
+selectPizza(Math.max(0, pizzas.findIndex(pizza => pizza.id === "tres-quesos")), false);
 
 const menuToggle = get("menu-toggle");
 const navLinks = get("nav-links");
@@ -81,114 +73,230 @@ menuToggle.closest("nav").addEventListener("keydown", event => {
   }
 });
 
-const cartKey = "la-milagrosa-cart";
-let storedCart = {};
-try {
-  storedCart = JSON.parse(localStorage.getItem(cartKey)) ?? {};
-} catch {
-  // El carrito también funciona durante la visita si el navegador bloquea el almacenamiento.
-}
-const cart = new Map(pizzas.flatMap(([, key], index) => {
-  const amount = storedCart[key];
-  return Number.isInteger(amount) && amount >= 1 && amount <= 99 ? [[index, amount]] : [];
-}));
-
+const cartKey = "la-milagrosa-cart-v2";
+const maxCartQuantity = 99;
+const cart = new Map();
+const cartPizzaIndexes = new Map(pizzas.map((pizza, index) => [pizza.id, index]));
 const pizzaDialog = get("pizza-dialog");
 const cartDialog = get("cart-dialog");
 const pizzaQuantity = get("pizza-quantity");
 const pizzaError = get("pizza-error");
+const ingredientOptions = get("pizza-ingredients");
 const cartItems = get("cart-items");
 const checkout = get("cart-checkout");
-let pizzaInDialog = 0;
+let pizzaInDialog;
+let editingLineKey = null;
 
-function updateCart() {
-  let total = 0;
-  const summary = [];
-  const saved = {};
-  for (const [index, amount] of cart) {
-    const [name, key] = pizzas[index];
-    total += amount;
-    summary.push(amount + " × " + name);
-    saved[key] = amount;
-  }
-  get("cart-count").textContent = total;
-  get("cart-empty").hidden = total > 0;
-  checkout.hidden = total === 0;
-  checkout.href = "https://wa.me/5492657230884?text=" +
-    encodeURIComponent("¡Hola! Quiero hacer este pedido:\n" + summary.join("\n"));
+function cartLineKey(pizzaId, removed) {
+  return JSON.stringify([pizzaId, removed]);
+}
+
+function validCartQuantity(quantity) {
+  return Number.isInteger(quantity) && quantity >= 1 && quantity <= maxCartQuantity;
+}
+
+function restoreCart() {
+  let saved;
   try {
-    localStorage.setItem(cartKey, JSON.stringify(saved));
+    saved = JSON.parse(localStorage.getItem(cartKey));
   } catch {
-    // Las cantidades siguen disponibles en memoria.
+    return;
+  }
+  if (!Array.isArray(saved)) return;
+
+  for (const line of saved) {
+    if (!line || !validCartQuantity(line.quantity) || !Array.isArray(line.removed)) continue;
+
+    const pizza = pizzas[cartPizzaIndexes.get(line.pizzaId)];
+    if (!pizza) continue;
+
+    const removed = pizza.ingredients.filter(ingredient => line.removed.includes(ingredient));
+    if (removed.length !== new Set(line.removed).size) continue;
+
+    const key = cartLineKey(pizza.id, removed);
+    const quantity = Math.min(maxCartQuantity, (cart.get(key)?.quantity ?? 0) + line.quantity);
+    cart.set(key, { pizzaId: pizza.id, removed, quantity });
   }
 }
 
-get("order").onclick = () => {
-  pizzaInDialog = selected;
-  const [name, , description] = pizzas[pizzaInDialog];
-  get("pizza-dialog-title").textContent = name;
-  get("pizza-dialog-image").src = photo(pizzaInDialog);
-  get("pizza-dialog-description").textContent = description || "";
-  pizzaQuantity.value = 1;
+function saveCart() {
+  try {
+    localStorage.setItem(cartKey, JSON.stringify([...cart.values()]));
+  } catch {
+    // El carrito también funciona durante la visita si el navegador bloquea el almacenamiento.
+  }
+}
+
+function getCheckoutLines() {
+  return [...cart.values()].map(line => {
+    const { name, price } = pizzas[cartPizzaIndexes.get(line.pizzaId)];
+    return { name, price: Number.isFinite(price) ? price : null, quantity: line.quantity, removed: [...line.removed] };
+  });
+}
+
+function updateCartSummary() {
+  let count = 0;
+  let subtotal = 0;
+  let hasKnownPrice = false;
+  let hasUnknownPrice = false;
+
+  for (const { price, quantity } of getCheckoutLines()) {
+    count += quantity;
+    if (price === null) {
+      hasUnknownPrice = true;
+    } else {
+      hasKnownPrice = true;
+      subtotal += price * quantity;
+    }
+  }
+
+  get("cart-count").textContent = count;
+  get("cart-empty").hidden = count > 0;
+  get("cart-totals").hidden = count === 0;
+  checkout.hidden = count === 0;
+
+  const partialSubtotal = get("cart-subtotal");
+  partialSubtotal.hidden = !(hasKnownPrice && hasUnknownPrice);
+  partialSubtotal.textContent = `Subtotal confirmado ${pesoFormatter.format(subtotal)}`;
+  get("cart-total").textContent = hasUnknownPrice
+    ? "Total a confirmar"
+    : `Total ${pesoFormatter.format(subtotal)}`;
+}
+
+function showPizzaDialog(index, lineKey = null) {
+  pizzaInDialog = pizzas[index];
+  editingLineKey = lineKey;
+  const line = cart.get(lineKey);
+  get("pizza-dialog-title").textContent = pizzaInDialog.name;
+  get("pizza-dialog-image").src = photo(index);
+  get("pizza-dialog-price").replaceChildren(pizzaPrice(pizzaInDialog));
+  get("pizza-customization").open = false;
+  get("pizza-customization").hidden = pizzaInDialog.ingredients.length === 0;
+  get("pizza-customization-unavailable").hidden = pizzaInDialog.ingredients.length > 0;
+  ingredientOptions.replaceChildren();
+
+  for (const ingredient of pizzaInDialog.ingredients) {
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.value = ingredient;
+    checkbox.checked = line?.removed.includes(ingredient) ?? false;
+    label.append(checkbox, document.createTextNode(ingredient));
+    ingredientOptions.append(label);
+  }
+
+  get("pizza-submit").textContent = line ? "Guardar cambios" : "Añadir al carrito";
+  pizzaQuantity.value = line?.quantity ?? 1;
   pizzaError.textContent = "";
   pizzaDialog.showModal();
-};
+}
+
+get("order").onclick = () => showPizzaDialog(selected);
 
 function stepQuantity(step) {
   const quantity = Math.trunc(pizzaQuantity.valueAsNumber || 1);
-  pizzaQuantity.value = Math.max(1, Math.min(99, quantity + step));
+  pizzaQuantity.value = Math.max(1, Math.min(maxCartQuantity, quantity + step));
   pizzaError.textContent = "";
 }
 
 get("quantity-down").onclick = () => stepQuantity(-1);
 get("quantity-up").onclick = () => stepQuantity(1);
 pizzaQuantity.oninput = () => { pizzaError.textContent = ""; };
+ingredientOptions.onchange = () => { pizzaError.textContent = ""; };
 
 get("pizza-form").onsubmit = event => {
   event.preventDefault();
-  const amount = pizzaQuantity.valueAsNumber;
-  const total = (cart.get(pizzaInDialog) || 0) + amount;
-  if (total > 99) {
-    pizzaError.textContent = "Podés pedir hasta 99 unidades de cada pizza.";
+  const quantity = pizzaQuantity.valueAsNumber;
+  if (!validCartQuantity(quantity)) return;
+
+  const removed = Array.from(ingredientOptions.querySelectorAll("input:checked"), input => input.value);
+  const pizzaId = pizzaInDialog.id;
+  const key = cartLineKey(pizzaId, removed);
+  const otherQuantity = key === editingLineKey ? 0 : (cart.get(key)?.quantity ?? 0);
+  const total = otherQuantity + quantity;
+  if (total > maxCartQuantity) {
+    pizzaError.textContent = `Podés pedir hasta ${maxCartQuantity} unidades de cada variante.`;
     return;
   }
-  cart.set(pizzaInDialog, total);
-  updateCart();
+
+  const isEditing = editingLineKey !== null;
+  if (isEditing && key !== editingLineKey) cart.delete(editingLineKey);
+  cart.set(key, { pizzaId, removed, quantity: total });
+  saveCart();
+  updateCartSummary();
   pizzaDialog.close();
-  get("cart-status").textContent = pizzas[pizzaInDialog][0] +
-    " añadida al carrito. Total de esta pizza: " + total + ".";
+  if (isEditing) {
+    renderCartItems().get(key).focus();
+  } else {
+    get("cart-status").textContent = `${pizzaInDialog.name} añadida al carrito. Cantidad de esta variante: ${total}.`;
+  }
 };
 
-get("cart-toggle").onclick = () => {
+function renderCartItems() {
   cartItems.replaceChildren();
-  for (const [index, amount] of cart) {
-    const [name] = pizzas[index];
+  const editButtons = new Map();
+  for (const [key, line] of cart) {
+    const index = cartPizzaIndexes.get(line.pizzaId);
+    const pizza = pizzas[index];
     const row = get("cart-item").content.firstElementChild.cloneNode(true);
     row.querySelector("img").src = photo(index);
-    row.querySelector("strong").textContent = name;
+    row.querySelector("strong").textContent = pizza.name;
+
+    const variant = line.removed.length ? `Sin ${line.removed.join(", ")}` : "Con todos los ingredientes";
+    const lineLabel = `${pizza.name}, ${variant.toLowerCase()}`;
+    row.querySelector(".cart-item-variant").textContent = variant;
+    const linePrice = row.querySelector(".cart-item-price");
+    const updateLinePrice = () => {
+      linePrice.replaceChildren(pizzaPrice(pizza, line.quantity));
+    };
+    updateLinePrice();
+
     const input = row.querySelector("input");
-    input.value = amount;
-    input.setAttribute("aria-label", "Cantidad de " + name);
+    input.value = line.quantity;
+    input.setAttribute("aria-label", `Cantidad de ${lineLabel}`);
     input.onchange = () => {
-      if (!input.validity.valid) {
-        input.value = cart.get(index);
+      if (!validCartQuantity(input.valueAsNumber)) {
+        input.value = line.quantity;
         return;
       }
-      cart.set(index, input.valueAsNumber);
-      updateCart();
+      line.quantity = input.valueAsNumber;
+      saveCart();
+      updateLinePrice();
+      updateCartSummary();
     };
-    const remove = row.querySelector("button");
-    remove.setAttribute("aria-label", "Quitar " + name + " del carrito");
+
+    const edit = row.querySelector(".edit-item");
+    edit.setAttribute("aria-label", `Editar ${lineLabel}`);
+    edit.onclick = () => showPizzaDialog(index, key);
+    editButtons.set(key, edit);
+
+    const remove = row.querySelector(".remove-item");
+    remove.setAttribute("aria-label", `Quitar ${lineLabel} del carrito`);
     remove.onclick = () => {
       const next = row.nextElementSibling || row.previousElementSibling;
-      cart.delete(index);
+      cart.delete(key);
       row.remove();
-      updateCart();
-      (next?.querySelector("button") || cartDialog.querySelector(".dialog-close button")).focus();
+      saveCart();
+      updateCartSummary();
+      (next?.querySelector(".remove-item") || cartDialog.querySelector(".dialog-close button")).focus();
     };
     cartItems.append(row);
   }
+  return editButtons;
+}
+
+get("cart-toggle").onclick = () => {
+  renderCartItems();
   cartDialog.showModal();
 };
 
-updateCart();
+checkout.onclick = () => {
+  const lines = getCheckoutLines();
+  if (!lines.length) return;
+
+  cartDialog.close();
+  openCheckout(lines);
+};
+
+restoreCart();
+updateCartSummary();

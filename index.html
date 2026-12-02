@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>La Milagrosa · Pizzería</title>
-<link rel="icon" href="logo.jpeg"><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script>
+<link rel="icon" href="logo.jpeg"><link rel="stylesheet" href="styles.css">
+<script defer src="menu.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="cart.css">
+<link rel="stylesheet" href="checkout.css">
+<script defer src="checkout.js"></script>
 </head>
 <body>
 <header id="inicio">
@@ -25,11 +29,36 @@
 </div>
 </header>
 <main>
-<section id="pizzas"><h2 class="banner">¿Qué pinta hoy?</h2>
-<div class="selector"><div class="pizza-copy"><h3 id="name" aria-live="polite">Tres quesos</h3><p id="ingredients">Salsa de tomate, quesos, tomates, salsa de queso y ajo</p></div><div class="choices"><div id="options" role="group" aria-label="Elegir pizza"></div><small>Elige una opción.</small></div>
-<div class="preview"><img id="large" src="assets/7-44-PizzaGrande.png" alt="Pizza tres quesos"><div class="controls"><button id="prev" aria-label="Pizza anterior">‹</button><div id="dots"></div><button id="next" aria-label="Pizza siguiente">›</button></div></div></div>
-<div class="order"><button type="button" class="btn" id="order" aria-haspopup="dialog">Añadir al pedido</button></div></section>
-<section id="galeria"><h2>Nuestras pizzas</h2><div class="gallery"><img src="assets/16-102-Image11.png" alt="La Milagrosa, foto de la galería 1"><img src="assets/16-102-Image9.png" alt="La Milagrosa, foto de la galería 2"><img src="assets/16-102-Image10.png" alt="La Milagrosa, foto de la galería 3"></div></section>
+<section id="pizzas">
+  <h2 class="banner">¿Qué pinta hoy?</h2>
+  <div class="selector">
+    <div class="pizza-copy" aria-live="polite" aria-atomic="true">
+      <h3 id="name">Tres quesos</h3>
+      <p id="ingredients">Salsa de tomate, reggianito rallado, crema de roquefort y aceite de oliva ahumado.</p>
+      <p id="price"></p>
+    </div>
+    <div class="choices">
+      <div id="options" role="group" aria-label="Elegir pizza"></div>
+      <small>Elegí una opción.</small>
+    </div>
+    <div class="preview">
+      <img id="large" src="assets/tres-quesos.png" alt="Pizza Tres quesos">
+      <div class="controls">
+        <button type="button" id="prev" aria-label="Pizza anterior">‹</button>
+        <div id="dots"></div>
+        <button type="button" id="next" aria-label="Pizza siguiente">›</button>
+      </div>
+    </div>
+  </div>
+  <div class="order"><button type="button" class="btn" id="order" aria-haspopup="dialog">Añadir al pedido</button></div>
+</section>
+<section id="galeria"><h2>Nuestras pizzas</h2>
+  <div class="gallery">
+    <img src="assets/16-102-Image11.png" alt="La Milagrosa, foto de la galería 1" loading="lazy">
+    <img src="assets/16-102-Image9.png" alt="La Milagrosa, foto de la galería 2" loading="lazy">
+    <img src="assets/16-102-Image10.png" alt="La Milagrosa, foto de la galería 3" loading="lazy">
+  </div>
+</section>
 <section id="historia"><h2>¿Quién soy?</h2><div class="story"><div><p>Soy Tato y abrí La Milagrosa porque los domingos, cuando hacía pizza para mis amigos, siempre aparecía alguien con una silla más. Un día la mesa me quedó chica y decidí poner la pizzería. Acá hacemos pizzas con masa al estilo italiano, bordes aireados y una buena porción de muzza, bien a la argentina.</p></div><img src="assets/16-112-Image12.png" alt="Tato, de La Milagrosa"></div></section>
 <div class="cta"><a href="https://wa.me/5492657230884"><span class="btn">Pedir una Milagrosa</span><img src="assets/18-130-Whatsapp.svg" alt="por WhatsApp"></a></div>
 </main>
@@ -46,7 +75,12 @@
   <form id="pizza-form">
     <img id="pizza-dialog-image" alt="">
     <h2 id="pizza-dialog-title"></h2>
-    <p id="pizza-dialog-description"></p>
+    <p id="pizza-dialog-price"></p>
+    <details id="pizza-customization">
+      <summary>Quitar ingredientes</summary>
+      <div id="pizza-ingredients"></div>
+    </details>
+    <p id="pizza-customization-unavailable" hidden>Los ingredientes de esta pizza están a confirmar.</p>
     <label class="quantity-label" for="pizza-quantity">Cantidad</label>
     <div class="quantity-picker">
       <button type="button" id="quantity-down" aria-label="Restar una pizza">−</button>
@@ -54,7 +88,7 @@
       <button type="button" id="quantity-up" aria-label="Sumar una pizza">+</button>
     </div>
     <p id="pizza-error" role="status"></p>
-    <button type="submit" class="btn">Añadir al carrito</button>
+    <button type="submit" class="btn" id="pizza-submit">Añadir al carrito</button>
   </form>
 </dialog>
 
@@ -65,7 +99,11 @@
   <h2 id="cart-title">Tu pedido</h2>
   <p id="cart-empty">Tu carrito está vacío.</p>
   <ul id="cart-items"></ul>
-  <a class="btn" id="cart-checkout" hidden>Enviar pedido por WhatsApp</a>
+  <div id="cart-totals" aria-live="polite" hidden>
+    <p id="cart-subtotal" hidden></p>
+    <p id="cart-total"></p>
+  </div>
+  <button type="button" class="btn" id="cart-checkout" hidden>Continuar pedido</button>
 </dialog>
 
 <template id="cart-item">
@@ -73,9 +111,47 @@
     <img alt="">
     <div class="cart-item-details">
       <strong></strong>
+      <p class="cart-item-variant"></p>
+      <p class="cart-item-price"></p>
       <label>Cantidad <input type="number" min="1" max="99" step="1" required inputmode="numeric"></label>
     </div>
-    <button type="button" class="remove-item">Quitar</button>
+    <div class="cart-item-actions">
+      <button type="button" class="edit-item">Editar</button>
+      <button type="button" class="remove-item">Quitar</button>
+    </div>
   </li>
 </template>
+<dialog id="checkout-dialog" aria-labelledby="checkout-title">
+  <h2 id="checkout-title" tabindex="-1" autofocus>Finalizá tu pedido</h2>
+  <ul id="checkout-items" aria-label="Pizzas del pedido"></ul>
+  <p id="checkout-subtotal" hidden></p>
+  <form id="checkout-form">
+    <div class="checkout-field">
+      <label for="checkout-name">Nombre o apodo</label>
+      <input id="checkout-name" name="customer" type="text" autocomplete="section-pedido nickname" maxlength="80" pattern=".*\S.*" required>
+    </div>
+    <fieldset>
+      <legend>¿Cómo lo recibís?</legend>
+      <div class="checkout-options">
+        <label><input type="radio" name="handoff" value="pickup" required> Retiro</label>
+        <label><input type="radio" name="handoff" value="delivery"> Envío</label>
+      </div>
+    </fieldset>
+    <div id="checkout-address-field" class="checkout-field" hidden>
+      <label for="checkout-address">Dirección de envío</label>
+      <input id="checkout-address" name="address" type="text" autocomplete="section-pedido street-address" maxlength="160" pattern=".*\S.*" disabled>
+    </div>
+    <fieldset>
+      <legend>Medio de pago</legend>
+      <div class="checkout-options">
+        <label><input type="radio" name="payment" value="Efectivo" required> Efectivo</label>
+        <label><input type="radio" name="payment" value="Transferencia"> Transferencia</label>
+      </div>
+    </fieldset>
+    <div class="checkout-actions">
+      <button type="submit" class="btn">Enviar pedido por WhatsApp</button>
+      <button type="button" id="checkout-back">Volver al carrito</button>
+    </div>
+  </form>
+</dialog>
 </body></html>

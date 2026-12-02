@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elegí tu pizza · La Milagrosa</title>
+  <link rel="stylesheet" href="selector.css">
+  <script defer src="menu.js"></script>
+  <script defer src="selector.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <h1>¿Estás para una <span><img src="assets/logo.png" alt="Milagrosa">?</span></h1>
+  </header>
+  <main>
+    <h2>¿Qué pinta hoy?</h2>
+    <section class="selector" aria-label="Selector de pizzas">
+      <div class="detalle" aria-live="polite" aria-atomic="true">
+        <h3></h3>
+        <p class="descripcion"></p>
+      </div>
+      <div class="destacada"></div>
+      <div class="opciones">
+        <div class="miniaturas" role="group" aria-label="Elegí una pizza"></div>
+        <p>Elegí una opción.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
