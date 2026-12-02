@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Milagrosa · Pizzería</title>
+<link rel="icon" href="logo.jpeg"><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script>
+</head>
+<body>
+<header id="inicio">
+<nav aria-label="Principal">
+  <a class="brand" href="#inicio">La Milagrosa</a>
+  <button type="button" id="menu-toggle" aria-label="Menú de navegación" aria-expanded="false" aria-controls="nav-links" hidden>
+    <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+  </button>
+  <div id="nav-links">
+    <a href="#inicio">Inicio</a>
+    <a href="#pizzas">Pizzas</a>
+    <a href="#galeria">Galería</a>
+    <a href="#historia">¿Quiénes somos?</a>
+    <a class="contact" href="#contacto">Contactanos</a>
+  </div>
+</nav>
+<div class="hero-copy">
+  <h1>¿Estás para una<span><i><img src="logo png.png" alt="La Milagrosa"></i>?</span></h1>
+</div>
+</header>
+<main>
+<section id="pizzas"><h2 class="banner">¿Qué pinta hoy?</h2>
+<div class="selector"><div class="pizza-copy"><h3 id="name" aria-live="polite">Tres quesos</h3><p id="ingredients">Salsa de tomate, quesos, tomates, salsa de queso y ajo</p></div><div class="choices"><div id="options" role="group" aria-label="Elegir pizza"></div><small>Elige una opción.</small></div>
+<div class="preview"><img id="large" src="assets/7-44-PizzaGrande.png" alt="Pizza tres quesos"><div class="controls"><button id="prev" aria-label="Pizza anterior">‹</button><div id="dots"></div><button id="next" aria-label="Pizza siguiente">›</button></div></div></div>
+<div class="order"><button type="button" class="btn" id="order" aria-haspopup="dialog">Añadir al pedido</button></div></section>
+<section id="galeria"><h2>Nuestras pizzas</h2><div class="gallery"><img src="assets/16-102-Image11.png" alt="La Milagrosa, foto de la galería 1"><img src="assets/16-102-Image9.png" alt="La Milagrosa, foto de la galería 2"><img src="assets/16-102-Image10.png" alt="La Milagrosa, foto de la galería 3"></div></section>
+<section id="historia"><h2>¿Quién soy?</h2><div class="story"><div><p>Soy Tato y abrí La Milagrosa porque los domingos, cuando hacía pizza para mis amigos, siempre aparecía alguien con una silla más. Un día la mesa me quedó chica y decidí poner la pizzería. Acá hacemos pizzas con masa al estilo italiano, bordes aireados y una buena porción de muzza, bien a la argentina.</p></div><img src="assets/16-112-Image12.png" alt="Tato, de La Milagrosa"></div></section>
+<div class="cta"><a href="https://wa.me/5492657230884"><span class="btn">Pedir una Milagrosa</span><img src="assets/18-130-Whatsapp.svg" alt="por WhatsApp"></a></div>
+</main>
+<footer id="contacto"><div><h2>Contáctate</h2><a href="https://wa.me/5492657230884"><img src="assets/18-147-Whatsapp.svg" alt="">265723-0884</a><a href="https://www.instagram.com/lamilagrosa.vm/"><img src="assets/18-147-Instagram.svg" alt="">lamilagrosa.vm</a></div><div><h2>Medios de pago</h2><p><img src="assets/18-148-VuesaxLinearArrangeSquare.svg" alt="">Transferencia</p><p><img src="assets/18-148-Cash.svg" alt="">Efectivo</p></div><small>Desarrollada by Apice Agency | Todos los derechos reservados 2026</small></footer>
+<button type="button" class="btn cart-toggle" id="cart-toggle" aria-haspopup="dialog">
+  Carrito <span id="cart-count">0</span>
+</button>
+<p id="cart-status" class="visually-hidden" role="status"></p>
+
+<dialog id="pizza-dialog" aria-labelledby="pizza-dialog-title">
+  <form method="dialog" class="dialog-close">
+    <button type="submit" aria-label="Cerrar detalle de pizza">×</button>
+  </form>
+  <form id="pizza-form">
+    <img id="pizza-dialog-image" alt="">
+    <h2 id="pizza-dialog-title"></h2>
+    <p id="pizza-dialog-description"></p>
+    <label class="quantity-label" for="pizza-quantity">Cantidad</label>
+    <div class="quantity-picker">
+      <button type="button" id="quantity-down" aria-label="Restar una pizza">−</button>
+      <input id="pizza-quantity" type="number" min="1" max="99" step="1" required inputmode="numeric" value="1">
+      <button type="button" id="quantity-up" aria-label="Sumar una pizza">+</button>
+    </div>
+    <p id="pizza-error" role="status"></p>
+    <button type="submit" class="btn">Añadir al carrito</button>
+  </form>
+</dialog>
+
+<dialog id="cart-dialog" aria-labelledby="cart-title">
+  <form method="dialog" class="dialog-close">
+    <button type="submit" aria-label="Cerrar carrito">×</button>
+  </form>
+  <h2 id="cart-title">Tu pedido</h2>
+  <p id="cart-empty">Tu carrito está vacío.</p>
+  <ul id="cart-items"></ul>
+  <a class="btn" id="cart-checkout" hidden>Enviar pedido por WhatsApp</a>
+</dialog>
+
+<template id="cart-item">
+  <li class="cart-item">
+    <img alt="">
+    <div class="cart-item-details">
+      <strong></strong>
+      <label>Cantidad <input type="number" min="1" max="99" step="1" required inputmode="numeric"></label>
+    </div>
+    <button type="button" class="remove-item">Quitar</button>
+  </li>
+</template>
+</body></html>
