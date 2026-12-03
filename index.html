@@ -2,6 +2,16 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:title" content="La Milagrosa · Pizzería">
+<meta property="og:description" content="¿Estás para una Milagrosa? Mirá el menú y pedí tu pizza por WhatsApp.">
+<meta property="og:url" content="https://lamilagrosavm.com.ar/">
+<meta property="og:image" content="https://lamilagrosavm.com.ar/assets/whatsapp-preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo de La Milagrosa">
 <title>La Milagrosa · Pizzería</title>
 <link rel="icon" href="assets/favicon.webp"><link rel="stylesheet" href="styles.css">
 <script defer src="menu.js"></script><script defer src="app.js"></script>
@@ -13,7 +23,7 @@
 <body>
 <header id="inicio">
 <nav aria-label="Principal">
-  <a class="brand" href="#inicio">La Milagrosa</a>
+  <a class="brand" href="#inicio"><img src="assets/logo.png" width="800" height="134" alt="La Milagrosa"></a>
   <button type="button" id="menu-toggle" aria-label="Menú de navegación" aria-expanded="false" aria-controls="nav-links" hidden>
     <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
   </button>
@@ -103,6 +113,7 @@
   <div id="cart-totals" aria-live="polite" hidden>
     <p id="cart-subtotal" hidden></p>
     <p id="cart-total"></p>
+    <p>Precio de envío a confirmar</p>
   </div>
   <button type="button" class="btn" id="cart-checkout" hidden>Continuar pedido</button>
 </dialog>
@@ -126,6 +137,8 @@
   <h2 id="checkout-title" tabindex="-1" autofocus>Finalizá tu pedido</h2>
   <ul id="checkout-items" aria-label="Pizzas del pedido"></ul>
   <p id="checkout-subtotal" hidden></p>
+  <p class="envioprecio">Precio de envío a confirmar</p>
+
   <form id="checkout-form">
     <div class="checkout-field">
       <label for="checkout-name">Nombre o apodo</label>

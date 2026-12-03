@@ -9,6 +9,7 @@
   const currency = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" });
   const whatsapp = "https://wa.me/5492657230884";
   let order = [];
+  let onOrderSubmitted;
 
   function describeSubtotal() {
     const priced = order.filter(line => Number.isFinite(line.price));
@@ -40,10 +41,11 @@
     document.getElementById("cart-checkout").focus();
   }
 
-  window.openCheckout = lines => {
+  window.openCheckout = (lines, onSubmit) => {
     if (!lines.length || dialog.open) return;
 
     order = lines;
+    onOrderSubmitted = onSubmit;
     items.replaceChildren(...order.map(line => {
       const item = document.createElement("li");
       item.textContent = describeLine(line);
@@ -86,5 +88,10 @@
     const url = new URL(whatsapp);
     url.searchParams.set("text", message.join("\n"));
     window.open(url.href, "_blank", "noopener,noreferrer");
+    onOrderSubmitted();
+    order = [];
+    form.reset();
+    dialog.close();
+    document.getElementById("cart-toggle").focus();
   });
 })();

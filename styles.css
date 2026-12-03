@@ -30,7 +30,7 @@ button:focus-visible, a:focus-visible {
   outline: 3px solid #d98934;
   outline-offset: 3px;
 }
-.brand, h1, h2, h3, footer {
+h1, h2, h3, footer {
   font: inherit;
   font-family: var(--display);
   text-transform: uppercase;
@@ -44,6 +44,10 @@ header {
   background: url("assets/6-15-Image7.webp") center / cover,
     url("assets/6-15-Background.webp") center / cover;
   color: white;
+}
+
+.envioprecio{
+  font-size: 15px;
 }
 
 nav {
@@ -88,7 +92,11 @@ nav a {
   font-size: clamp(18px, 1.4vw, 24px);
 }
 nav a:hover, footer a:hover { text-decoration: underline; }
-.brand { font-size: clamp(20px, 2.1vw, 34px); }
+.brand img {
+  display: block;
+  width: clamp(128px, 15vw, 190px);
+  height: auto;
+}
 .contact {
   padding-inline: 12px;
   border: 2px solid #ffffff50;

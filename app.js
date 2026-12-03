@@ -297,7 +297,12 @@ checkout.onclick = () => {
   if (!lines.length) return;
 
   cartDialog.close();
-  openCheckout(lines);
+  openCheckout(lines, () => {
+    cart.clear();
+    saveCart();
+    renderCartItems();
+    updateCartSummary();
+  });
 };
 
 restoreCart();
