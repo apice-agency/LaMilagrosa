@@ -98,6 +98,8 @@ function validCartQuantity(quantity) {
 }
 
 function restoreCart() {
+  if (pizzasSoldOut) return;
+
   let saved;
   try {
     saved = JSON.parse(localStorage.getItem(cartKey));
@@ -193,7 +195,15 @@ function showPizzaDialog(index, lineKey = null) {
   pizzaDialog.showModal();
 }
 
-get("order").onclick = () => showPizzaDialog(selected);
+const orderButton = get("order");
+if (pizzasSoldOut) {
+  large.parentElement.classList.add("is-sold-out");
+  orderButton.textContent = "SOLD OUT";
+  orderButton.disabled = true;
+  orderButton.removeAttribute("aria-haspopup");
+} else {
+  orderButton.onclick = () => showPizzaDialog(selected);
+}
 
 function stepQuantity(step) {
   const quantity = Math.trunc(pizzaQuantity.valueAsNumber || 1);

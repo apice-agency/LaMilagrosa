@@ -17,7 +17,22 @@ h3 { font-size: clamp(2.6rem, 7.7vw, 7rem); text-wrap: balance; }
 p { margin: .4em 0; color: #171717; }
 .descripcion { max-width: 26ch; font-size: clamp(1.4rem, 2.45vw, 2.2rem); line-height: 1.05; }
 .selector > *, .miniaturas button { min-width: 0; }
-.destacada { grid-area: pizza; align-self: center; }
+.destacada { grid-area: pizza; align-self: center; position: relative; }
+.destacada.is-sold-out::after {
+  content: "SOLD OUT";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-15deg);
+  padding: .12em .35em;
+  border: .075em solid currentColor;
+  background: #fff4eb;
+  color: #c51322;
+  font: 900 clamp(24px, 6vw, 76px)/1 system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .selector img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; pointer-events: none; }
 .opciones { grid-area: options; padding-top: .75rem; font-size: clamp(1.2rem, 1.8vw, 1.6rem); }
 .opciones p { margin-left: 1rem; }

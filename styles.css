@@ -200,6 +200,22 @@ h3 { font-size: clamp(40px, 7vw, 112px); line-height: 1; }
 
 .preview { grid-area: preview; }
 #large { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 20px; }
+.pizza-photo { position: relative; }
+.pizza-photo.is-sold-out::after {
+  content: "SOLD OUT";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-15deg);
+  padding: .12em .35em;
+  border: .075em solid currentColor;
+  background: #fff4eb;
+  color: #c51322;
+  font: 900 clamp(24px, 6vw, 76px)/1 system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .controls { justify-content: center; }
 .controls button { width: 40px; height: 44px; font: 28px Arial, sans-serif; }
 .controls .dot { width: clamp(26px, 3vw, 40px); font-size: 0; }
@@ -215,6 +231,7 @@ h3 { font-size: clamp(40px, 7vw, 112px); line-height: 1; }
 .dot[aria-pressed="true"]::before { background: var(--ink); transform: scale(1.35); }
 
 .order { text-align: center; padding: 20px 16px clamp(30px, 4vw, 64px); }
+.order .btn:disabled { cursor: default; }
 .btn {
   display: inline-block;
   padding: .65em 1.45em;
