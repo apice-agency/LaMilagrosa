@@ -1,5 +1,5 @@
 // Cambiá a false cuando vuelvan a tomar pedidos.
-const pizzasSoldOut = true;
+const pizzasSoldOut = false;
 
 // Precios de la carta en pesos argentinos.
 const pizzas = [
