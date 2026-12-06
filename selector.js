@@ -2,15 +2,16 @@
 
 const sabores = new Map(pizzas.map(pizza => [pizza.name, pizza]));
 const grande = document.querySelector(".destacada");
-grande.classList.toggle("is-sold-out", pizzasSoldOut);
 const opciones = document.querySelector(".miniaturas");
 const titulo = document.querySelector("h3");
 const descripcion = document.querySelector(".descripcion");
 const movimientoReducido = matchMedia("(prefers-reduced-motion: reduce)");
 
 function mostrarDetalle(nombre) {
-  titulo.textContent = pizzasSoldOut ? `${nombre} — SOLD OUT` : nombre;
   const pizza = sabores.get(nombre);
+  const soldOut = isPizzaSoldOut(pizza);
+  grande.classList.toggle("is-sold-out", soldOut);
+  titulo.textContent = soldOut ? `${nombre} — SOLD OUT` : nombre;
   descripcion.replaceChildren(pizza.description + " · ", pizzaPrice(pizza));
 }
 

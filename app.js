@@ -1,6 +1,8 @@
 const get = id => document.getElementById(id);
 const photo = index => pizzas[index].image;
 const large = get("large");
+const orderButton = get("order");
+const orderLabel = orderButton.textContent;
 let selected = 0;
 let transition;
 const buttons = [];
@@ -8,6 +10,12 @@ const buttons = [];
 function selectPizza(index, animate = true) {
   selected = (index + pizzas.length) % pizzas.length;
   const pizza = pizzas[selected];
+  const soldOut = isPizzaSoldOut(pizza);
+  large.parentElement.classList.toggle("is-sold-out", soldOut);
+  orderButton.disabled = soldOut;
+  orderButton.textContent = soldOut ? "SOLD OUT" : orderLabel;
+  if (soldOut) orderButton.removeAttribute("aria-haspopup");
+  else orderButton.setAttribute("aria-haspopup", "dialog");
   large.src = photo(selected);
   large.alt = "Pizza " + pizza.name;
   get("name").textContent = pizza.name;
@@ -98,8 +106,6 @@ function validCartQuantity(quantity) {
 }
 
 function restoreCart() {
-  if (pizzasSoldOut) return;
-
   let saved;
   try {
     saved = JSON.parse(localStorage.getItem(cartKey));
@@ -112,7 +118,7 @@ function restoreCart() {
     if (!line || !validCartQuantity(line.quantity) || !Array.isArray(line.removed)) continue;
 
     const pizza = pizzas[cartPizzaIndexes.get(line.pizzaId)];
-    if (!pizza) continue;
+    if (!pizza || isPizzaSoldOut(pizza)) continue;
 
     const removed = pizza.ingredients.filter(ingredient => line.removed.includes(ingredient));
     if (removed.length !== new Set(line.removed).size) continue;
@@ -195,15 +201,7 @@ function showPizzaDialog(index, lineKey = null) {
   pizzaDialog.showModal();
 }
 
-const orderButton = get("order");
-if (pizzasSoldOut) {
-  large.parentElement.classList.add("is-sold-out");
-  orderButton.textContent = "SOLD OUT";
-  orderButton.disabled = true;
-  orderButton.removeAttribute("aria-haspopup");
-} else {
-  orderButton.onclick = () => showPizzaDialog(selected);
-}
+orderButton.onclick = () => showPizzaDialog(selected);
 
 function stepQuantity(step) {
   const quantity = Math.trunc(pizzaQuantity.valueAsNumber || 1);

@@ -1,5 +1,17 @@
-// Cambiá a false cuando vuelvan a tomar pedidos.
+// true = agotado, false = disponible. El control general agota todas las pizzas.
 const pizzasSoldOut = false;
+const soldOutByPizza = {
+  "cantimpalo-picante": false,
+  "tres-quesos": false,
+  "prosciutto-e-funghi": true, // Jamón y champiñones
+  "muzza": false,
+  "fugazzeta": false,
+  "carbonara": false
+};
+
+function isPizzaSoldOut(pizza) {
+  return pizzasSoldOut || soldOutByPizza[pizza.id] === true;
+}
 
 // Precios de la carta en pesos argentinos.
 const pizzas = [
