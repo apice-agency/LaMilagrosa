@@ -3,7 +3,7 @@ const pizzasSoldOut = false;
 const soldOutByPizza = {
   "cantimpalo-picante": false,
   "tres-quesos": false,
-  "prosciutto-e-funghi": true, // Jamón y champiñones
+  "prosciutto-e-funghi": false, // Jamón y champiñones
   "muzza": false,
   "fugazzeta": false,
   "carbonara": false
