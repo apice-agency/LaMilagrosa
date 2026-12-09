@@ -20,7 +20,7 @@ const pizzas = [
     "name": "Cantimpalo",
     "image": "assets/cantimpalo-picante.webp",
     "description": "Salsa de pimientos asados, Mozzarella, Cantimpalo, Mascarpone, Ají molido y Pimienta.",
-    "price": 18500,
+    "price": 18000,
     "ingredients": [
       "Salsa de pimientos asados",
       "Mozzarella",
@@ -51,7 +51,7 @@ const pizzas = [
     "name": "Jamón y champiñones",
     "image": "assets/prosciutto-e-funghi.webp",
     "description": "Salsa de hongos, Mozzarella, Champiñones grillados, Jamón cocido, Perejil fresco, Aceite de oliva y Pimienta.",
-    "price": 20000,
+    "price": 21000,
     "ingredients": [
       "Salsa de hongos",
       "Mozzarella",
@@ -98,7 +98,7 @@ const pizzas = [
     "name": "Carbonara",
     "image": "assets/carbonara.webp",
     "description": "Mozzarella, Panceta ahumada, Reggianito, Aceite de oliva, Crema de yema de huevo y Pimienta.",
-    "price": 17500,
+    "price": 17000,
     "ingredients": [
       "Mozzarella",
       "Panceta ahumada",
@@ -116,28 +116,12 @@ const pesoFormatter = new Intl.NumberFormat("es-AR", {
   maximumFractionDigits: 2
 });
 
-// PROMO TEMPORAL: borrá este bloque hasta FIN PROMO para volver a los precios originales.
-for (const pizza of pizzas) {
-  if (!Number.isFinite(pizza.price)) continue;
-  const discount = 30;
-  pizza.promotion = { originalPrice: pizza.price, discount };
-  pizza.price = Math.round(pizza.price * (100 - discount)) / 100;
-}
-// FIN PROMO
-
 function pizzaThumbnail(pizza) {
   return `assets/${pizza.id}-mini.webp`;
 }
 
 function pizzaPrice(pizza, quantity = 1) {
-  const price = Number.isFinite(pizza.price)
+  return Number.isFinite(pizza.price)
     ? pesoFormatter.format(pizza.price * quantity)
     : "Precio a confirmar";
-  if (!pizza.promotion) return price;
-
-  const original = document.createElement("del");
-  original.textContent = pesoFormatter.format(pizza.promotion.originalPrice * quantity);
-  const display = document.createDocumentFragment();
-  display.append(original, ` ${price} · ${pizza.promotion.discount}% OFF`);
-  return display;
 }
