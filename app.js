@@ -86,7 +86,83 @@ menuToggle.closest("nav").addEventListener("keydown", event => {
 const cartKey = "la-milagrosa-cart-v2";
 const maxCartQuantity = 99;
 const cart = new Map();
-const cartPizzaIndexes = new Map(pizzas.map((pizza, index) => [pizza.id, index]));
+const catalog = new Map(pizzas.map(pizza => [pizza.id, pizza]));
+for (const left of pizzas) {
+  for (const right of pizzas) {
+    if (left === right || isPizzaSoldOut(left) || isPizzaSoldOut(right)) continue;
+    const id = left.id + "+" + right.id;
+    catalog.set(id, {
+      id,
+      name: `½ ${left.name} + ½ ${right.name}`,
+      price: (left.price + right.price) / 2,
+      image: left.image,
+      rightImage: right.image,
+      ingredients: [left, right].flatMap(side =>
+        side.ingredients.map(item => `${item} (${side.name})`))
+    });
+  }
+}
+
+function paintPizza(element, pizza) {
+  element.style.setProperty("--left", `url("${pizza.image}")`);
+  element.style.setProperty("--right", `url("${pizza.rightImage || pizza.image}")`);
+}
+
+const builder = get("builder");
+const available = pizzas.filter(pizza => !isPizzaSoldOut(pizza));
+const halves = [available[0], available[1]];
+let mix;
+
+function updateMix() {
+  const [left, right] = halves;
+  mix = left === right ? left : catalog.get(left.id + "+" + right.id);
+  paintPizza(builder.querySelector(".pie"), mix);
+  get("mix-name").textContent = mix.name;
+  get("mix-price").textContent = pizzaPrice(mix);
+  ["left", "right"].forEach((id, side) => {
+    get(id).querySelectorAll("button").forEach((button, index) => {
+      button.setAttribute("aria-pressed", String(halves[side] === pizzas[index]));
+    });
+  });
+}
+
+["left", "right"].forEach((id, side) => {
+  for (const pizza of pizzas) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.disabled = isPizzaSoldOut(pizza);
+    const image = new Image();
+    image.src = pizzaThumbnail(pizza);
+    image.alt = "";
+    button.title = pizza.name + (button.disabled ? " (agotada)" : "");
+    button.setAttribute("aria-label", button.title);
+    button.append(image);
+    button.onclick = () => {
+      halves[side] = pizza;
+      updateMix();
+    };
+    get(id).append(button);
+  }
+});
+
+get("build").disabled = available.length < 2;
+get("build").onclick = () => {
+  builder.hidden = !builder.hidden;
+  get("build").setAttribute("aria-expanded", String(!builder.hidden));
+  get("build").textContent = builder.hidden ? "Arma tu pizza" : "Volver a pizzas enteras";
+  if (builder.hidden) {
+    selectPizza(selected, false);
+    return;
+  }
+  if (!mix) {
+    if (!isPizzaSoldOut(pizzas[selected])) halves[0] = pizzas[selected];
+    halves[1] = available.find(pizza => pizza !== halves[0]);
+  }
+  updateMix();
+  orderButton.disabled = false;
+  orderButton.textContent = orderLabel;
+  orderButton.setAttribute("aria-haspopup", "dialog");
+};
 const pizzaDialog = get("pizza-dialog");
 const cartDialog = get("cart-dialog");
 const pizzaQuantity = get("pizza-quantity");
@@ -117,7 +193,7 @@ function restoreCart() {
   for (const line of saved) {
     if (!line || !validCartQuantity(line.quantity) || !Array.isArray(line.removed)) continue;
 
-    const pizza = pizzas[cartPizzaIndexes.get(line.pizzaId)];
+    const pizza = catalog.get(line.pizzaId);
     if (!pizza || isPizzaSoldOut(pizza)) continue;
 
     const removed = pizza.ingredients.filter(ingredient => line.removed.includes(ingredient));
@@ -139,7 +215,7 @@ function saveCart() {
 
 function getCheckoutLines() {
   return [...cart.values()].map(line => {
-    const { name, price } = pizzas[cartPizzaIndexes.get(line.pizzaId)];
+    const { name, price } = catalog.get(line.pizzaId);
     return { name, price: Number.isFinite(price) ? price : null, quantity: line.quantity, removed: [...line.removed] };
   });
 }
@@ -173,12 +249,12 @@ function updateCartSummary() {
     : `Total ${pesoFormatter.format(subtotal)}`;
 }
 
-function showPizzaDialog(index, lineKey = null) {
-  pizzaInDialog = pizzas[index];
+function showPizzaDialog(pizza, lineKey = null) {
+  pizzaInDialog = pizza;
   editingLineKey = lineKey;
   const line = cart.get(lineKey);
   get("pizza-dialog-title").textContent = pizzaInDialog.name;
-  get("pizza-dialog-image").src = photo(index);
+  paintPizza(get("pizza-dialog-image"), pizza);
   get("pizza-dialog-price").replaceChildren(pizzaPrice(pizzaInDialog));
   get("pizza-customization").open = false;
   get("pizza-customization").hidden = pizzaInDialog.ingredients.length === 0;
@@ -201,7 +277,7 @@ function showPizzaDialog(index, lineKey = null) {
   pizzaDialog.showModal();
 }
 
-orderButton.onclick = () => showPizzaDialog(selected);
+orderButton.onclick = () => showPizzaDialog(builder.hidden ? pizzas[selected] : mix);
 
 function stepQuantity(step) {
   const quantity = Math.trunc(pizzaQuantity.valueAsNumber || 1);
@@ -246,10 +322,9 @@ function renderCartItems() {
   cartItems.replaceChildren();
   const editButtons = new Map();
   for (const [key, line] of cart) {
-    const index = cartPizzaIndexes.get(line.pizzaId);
-    const pizza = pizzas[index];
+    const pizza = catalog.get(line.pizzaId);
     const row = get("cart-item").content.firstElementChild.cloneNode(true);
-    row.querySelector("img").src = photo(index);
+    paintPizza(row.querySelector(".pie"), pizza);
     row.querySelector("strong").textContent = pizza.name;
 
     const variant = line.removed.length ? `Sin ${line.removed.join(", ")}` : "Con todos los ingredientes";
@@ -277,7 +352,7 @@ function renderCartItems() {
 
     const edit = row.querySelector(".edit-item");
     edit.setAttribute("aria-label", `Editar ${lineLabel}`);
-    edit.onclick = () => showPizzaDialog(index, key);
+    edit.onclick = () => showPizzaDialog(pizza, key);
     editButtons.set(key, edit);
 
     const remove = row.querySelector(".remove-item");

@@ -42,6 +42,21 @@
 <main>
 <section id="pizzas">
   <h2 class="banner">¿Qué pinta hoy?</h2>
+  <div class="pizza-mode">
+    <button class="btn" id="build" aria-expanded="false" aria-controls="builder">Arma tu pizza</button>
+  </div>
+  <div id="builder" hidden>
+    <p class="build-guide">Elegí una variedad de cada lado</p>
+    <div class="halves">
+      <div id="left" role="group" aria-label="Mitad izquierda"><b>Izquierda</b></div>
+      <div class="pie" aria-hidden="true"></div>
+      <div id="right" role="group" aria-label="Mitad derecha"><b>Derecha</b></div>
+    </div>
+    <div class="mix-summary" aria-live="polite" aria-atomic="true">
+      <p id="mix-name"></p>
+      <strong id="mix-price"></strong>
+    </div>
+  </div>
   <div class="selector">
     <div class="pizza-copy" aria-live="polite" aria-atomic="true">
       <h3 id="name">Tres quesos</h3>
@@ -86,7 +101,7 @@
     <button type="submit" aria-label="Cerrar detalle de pizza">×</button>
   </form>
   <form id="pizza-form">
-    <img id="pizza-dialog-image" alt="">
+    <div id="pizza-dialog-image" class="pie" aria-hidden="true"></div>
     <h2 id="pizza-dialog-title"></h2>
     <p id="pizza-dialog-price"></p>
     <details id="pizza-customization">
@@ -122,7 +137,7 @@
 
 <template id="cart-item">
   <li class="cart-item">
-    <img alt="">
+    <div class="pie" aria-hidden="true"></div>
     <div class="cart-item-details">
       <strong></strong>
       <p class="cart-item-variant"></p>
