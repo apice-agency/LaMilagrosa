@@ -42,10 +42,8 @@
 <main>
 <section id="pizzas">
   <h2 class="banner">¿Qué pinta hoy?</h2>
-  <div class="pizza-mode">
-    <button class="btn" id="build" aria-expanded="false" aria-controls="builder">Arma tu pizza</button>
-  </div>
   <div id="builder" hidden>
+    <button type="button" class="pizza-mode" id="whole">Volver a pizzas enteras</button>
     <p class="build-guide">Elegí una variedad de cada lado</p>
     <div class="halves">
       <div id="left" role="group" aria-label="Mitad izquierda"><b>Izquierda</b></div>
@@ -65,7 +63,7 @@
     </div>
     <div class="choices">
       <div id="options" role="group" aria-label="Elegir pizza"></div>
-      <small>Elegí una opción.</small>
+      <button type="button" class="pizza-mode" id="build" aria-controls="builder">Arma tu pizza</button>
     </div>
     <div class="preview">
       <div class="pizza-photo">

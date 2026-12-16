@@ -20,7 +20,7 @@ function selectPizza(index, animate = true) {
   large.alt = "Pizza " + pizza.name;
   get("name").textContent = pizza.name;
   get("ingredients").textContent = pizza.description;
-  get("price").replaceChildren(pizzaPrice(pizza));
+  displayMenuPrice(get("price"), pizza);
   buttons.forEach((button, i) => {
     button.setAttribute("aria-pressed", String(i === selected));
     get("dots").children[i].setAttribute("aria-pressed", String(i === selected));
@@ -94,7 +94,7 @@ for (const left of pizzas) {
     catalog.set(id, {
       id,
       name: `½ ${left.name} + ½ ${right.name}`,
-      price: (left.price + right.price) / 2,
+      price: left.halfPrice + right.halfPrice,
       image: left.image,
       rightImage: right.image,
       ingredients: [left, right].flatMap(side =>
@@ -117,8 +117,9 @@ function updateMix() {
   const [left, right] = halves;
   mix = left === right ? left : catalog.get(left.id + "+" + right.id);
   paintPizza(builder.querySelector(".pie"), mix);
-  get("mix-name").textContent = mix.name;
-  get("mix-price").textContent = pizzaPrice(mix);
+  get("mix-name").textContent = left === right ? left.name : halves.map(side =>
+    `½ ${side.name} (${pesoFormatter.format(side.halfPrice)})`).join(" + ");
+  displayMenuPrice(get("mix-price"), mix);
   ["left", "right"].forEach((id, side) => {
     get(id).querySelectorAll("button").forEach((button, index) => {
       button.setAttribute("aria-pressed", String(halves[side] === pizzas[index]));
@@ -146,14 +147,16 @@ function updateMix() {
 });
 
 get("build").disabled = available.length < 2;
+get("whole").onclick = () => {
+  builder.hidden = true;
+  selectPizza(selected, false);
+  get("build").focus({ preventScroll: true });
+  document.querySelector(".selector").scrollIntoView({ block: "center" });
+};
 get("build").onclick = () => {
-  builder.hidden = !builder.hidden;
-  get("build").setAttribute("aria-expanded", String(!builder.hidden));
-  get("build").textContent = builder.hidden ? "Arma tu pizza" : "Volver a pizzas enteras";
-  if (builder.hidden) {
-    selectPizza(selected, false);
-    return;
-  }
+  builder.hidden = false;
+  get("whole").focus({ preventScroll: true });
+  builder.scrollIntoView({ block: "center" });
   if (!mix) {
     if (!isPizzaSoldOut(pizzas[selected])) halves[0] = pizzas[selected];
     halves[1] = available.find(pizza => pizza !== halves[0]);

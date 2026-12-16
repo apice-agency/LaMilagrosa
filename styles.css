@@ -196,7 +196,27 @@ h3 { font-size: clamp(40px, 7vw, 112px); line-height: 1; }
 :is(#options, .halves) button:hover img, :is(#options, .halves) button:focus-visible img {
   transform: rotate(-7deg) scale(1.06);
 }
-.choices small { display: block; margin-top: 10px; font-size: clamp(18px, 1.6vw, 24px); }
+.pizza-mode {
+  background: white;
+  color: var(--ink);
+  border: 1px solid;
+  border-radius: 20px;
+  padding: 4px 16px;
+  margin-top: 10px;
+  font: clamp(18px, 1.6vw, 24px)/1.2 Steelfish, sans-serif;
+}
+.pizza-mode:hover { background: #eef3f8; }
+#whole { margin: 20px auto 14px; }
+.offer {
+  display: inline-block;
+  vertical-align: middle;
+  background: var(--ink);
+  color: white;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font: bold 14px/1 Arial, sans-serif;
+}
+#price del { color: #606973; font-size: .78em; }
 
 .preview { grid-area: preview; }
 #large { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 20px; }
@@ -481,9 +501,6 @@ dialog .btn { width: 100%; min-height: 44px; text-align: center; }
   :is(#options, .halves) img, .dot::before, .btn, #menu-toggle span { transition: none; }
 }
 
-.pizza-mode { text-align: center; margin: 24px auto; }
-#build { background: white; color: var(--ink); border: 2px solid; }
-#build:hover { background: #eef3f8; }
 #build:disabled { display: none; }
 #builder:not([hidden]) ~ .selector { display: none; }
 #builder { text-align: center; font: 600 18px/1.25 Arial, sans-serif; }

@@ -14,13 +14,15 @@ function isPizzaSoldOut(pizza) {
 }
 
 // Precios de la carta en pesos argentinos.
+const promotionActive = true;
 const pizzas = [
   {
     "id": "cantimpalo-picante",
     "name": "Cantimpalo",
     "image": "assets/cantimpalo-picante.webp",
     "description": "Salsa de pimientos asados, Mozzarella, Cantimpalo, Mascarpone, Ají molido y Pimienta.",
-    "price": 18000,
+    "regularPrice": 18000,
+    "regularHalfPrice": 9500,
     "ingredients": [
       "Salsa de pimientos asados",
       "Mozzarella",
@@ -35,7 +37,8 @@ const pizzas = [
     "name": "Tres quesos",
     "image": "assets/tres-quesos.webp",
     "description": "Salsa roquefort, Reggianito, Tomate, Mozzarella, Roquefort, Pimienta negra y Aceite ahumado.",
-    "price": 16500,
+    "regularPrice": 16500,
+    "regularHalfPrice": 8500,
     "ingredients": [
       "Salsa roquefort",
       "Reggianito",
@@ -51,7 +54,8 @@ const pizzas = [
     "name": "Jamón y champiñones",
     "image": "assets/prosciutto-e-funghi.webp",
     "description": "Salsa de hongos, Mozzarella, Champiñones grillados, Jamón cocido, Perejil fresco, Aceite de oliva y Pimienta.",
-    "price": 21000,
+    "regularPrice": 21000,
+    "regularHalfPrice": 11000,
     "ingredients": [
       "Salsa de hongos",
       "Mozzarella",
@@ -67,7 +71,8 @@ const pizzas = [
     "name": "Muzza",
     "image": "assets/muzza.webp",
     "description": "Tomate, Mozzarella, Orégano, Pasta de aceitunas y Frutos secos, Pimienta y Aceite de oliva.",
-    "price": 15500,
+    "regularPrice": 15500,
+    "regularHalfPrice": 8000,
     "ingredients": [
       "Tomate",
       "Mozzarella",
@@ -82,7 +87,8 @@ const pizzas = [
     "name": "Fugazzetta",
     "image": "assets/fugazzeta.webp",
     "description": "Mozzarella, Mix cebollas, Puerro, Pasta de aceitunas y frutos secos, Pimienta, Aceite de oliva y Aceite de ajo.",
-    "price": 16500,
+    "regularPrice": 16500,
+    "regularHalfPrice": 8500,
     "ingredients": [
       "Mozzarella",
       "Mix de cebollas",
@@ -98,7 +104,8 @@ const pizzas = [
     "name": "Carbonara",
     "image": "assets/carbonara.webp",
     "description": "Mozzarella, Panceta ahumada, Reggianito, Aceite de oliva, Crema de yema de huevo y Pimienta.",
-    "price": 17000,
+    "regularPrice": 17000,
+    "regularHalfPrice": 9000,
     "ingredients": [
       "Mozzarella",
       "Panceta ahumada",
@@ -108,6 +115,25 @@ const pizzas = [
     ]
   }
 ];
+
+for (const pizza of pizzas) {
+  pizza.price = promotionActive ? pizza.regularPrice * 0.8 : pizza.regularPrice;
+  pizza.halfPrice = promotionActive ? pizza.price / 2 : pizza.regularHalfPrice;
+}
+
+function displayMenuPrice(element, pizza) {
+  element.replaceChildren(pizzaPrice(pizza));
+  if (!promotionActive) return;
+  if (pizza.regularPrice) {
+    const original = document.createElement("del");
+    original.textContent = pesoFormatter.format(pizza.regularPrice);
+    element.prepend(original, " ");
+  }
+  const badge = document.createElement("span");
+  badge.className = "offer";
+  badge.textContent = "20% OFF";
+  element.append(" ", badge);
+}
 
 const pesoFormatter = new Intl.NumberFormat("es-AR", {
   style: "currency",
