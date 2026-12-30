@@ -14,7 +14,7 @@ function isPizzaSoldOut(pizza) {
 }
 
 // Precios de la carta en pesos argentinos.
-const promotionActive = false;
+const promotionActive = true;
 const pizzas = [
   {
     "id": "cantimpalo-picante",
