@@ -1,0 +1,26 @@
+/* Carrusel del encabezado: no modifica los demás selectores de pizzas. */
+#inicio { position: relative; isolation: isolate; }
+#inicio nav { z-index: 3; }
+#inicio .hero-stage { position: relative; display: grid; align-items: center; min-width: 0; }
+#inicio .hero-copy { transition: opacity .45s ease, visibility .45s; }
+#inicio .hero-promo { position: absolute; inset: 5px 0 min(0px, calc(48px - 8vw)); z-index: 1; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility .45s; pointer-events: none; }
+#inicio .hero-promo picture { display: block; width: 100%; height: 100%; }
+#inicio .hero-promo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+#inicio.hero-carousel-ready::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #102e43; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+#inicio.hero-carousel-ready[data-active-hero="1"]::before { opacity: 1; }
+#inicio.hero-carousel-ready[data-active-hero="1"] .hero-copy { opacity: 0; visibility: hidden; pointer-events: none; }
+#inicio.hero-carousel-ready[data-active-hero="1"] .hero-promo { opacity: 1; visibility: visible; }
+#inicio .hero-carousel-controls { position: absolute; z-index: 2; bottom: 5px; left: 50%; transform: translateX(-50%); display: flex; justify-content: center; align-items: center; gap: 6px; }
+#inicio .hero-carousel-controls[hidden], #inicio .hero-promo[hidden] { display: none; }
+#inicio .hero-carousel-controls button { display: grid; place-items: center; width: 32px; height: 38px; border: 0; padding: 0; background: transparent; color: #fff; }
+#inicio .hero-page::before { content: ""; width: 10px; height: 10px; border: 1px solid #fff; border-radius: 50%; background: #ffffff45; transition: background .2s; }
+#inicio .hero-page[aria-pressed="true"]::before { background: #fff; }
+#inicio .hero-toggle { font: 16px/1 Arial, sans-serif; }
+@media (max-width: 760px) {
+  /* Espacio suficiente para el flyer 4:5 y los controles, sin recortes. */
+  #inicio.hero-carousel-ready { min-height: clamp(470px, calc(125vw + 100px), 780px); padding-bottom: 46px; }
+  #inicio .hero-promo { inset: 5px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #inicio.hero-carousel-ready::before, #inicio .hero-copy, #inicio .hero-promo, #inicio .hero-page::before { transition: none; }
+}

@@ -19,6 +19,8 @@
 <link rel="stylesheet" href="checkout.css">
 <script defer src="checkout.js"></script>
 <link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="hero-carousel.css">
+<script defer src="hero-carousel.js"></script>
 </head>
 <body>
 <header id="inicio">
@@ -35,8 +37,21 @@
     <a class="contact" href="#contacto">Contactanos</a>
   </div>
 </nav>
-<div class="hero-copy">
-  <h1>¿Estás para una<span><i><img src="assets/hero-logo.webp" width="800" height="566" alt="La Milagrosa"></i>?</span></h1>
+<div class="hero-stage" id="hero-stage" role="region" aria-label="Novedades de La Milagrosa" aria-roledescription="carrusel">
+  <div class="hero-copy hero-slide" data-hero-slide="0">
+    <h1>¿Estás para una<span><i><img src="assets/hero-logo.webp" width="800" height="566" alt="La Milagrosa"></i>?</span></h1>
+  </div>
+  <div class="hero-promo hero-slide" data-hero-slide="1" aria-hidden="true" hidden>
+    <picture>
+      <source media="(max-width: 760px)" srcset="assets/bristol-hero-mobile.webp" width="1122" height="1402">
+      <img src="assets/bristol-hero-desktop.webp" width="1794" height="877" alt="Nueva pizza: BRISTOL feat. Pablo Rodriguez Pereyra" decoding="async">
+    </picture>
+  </div>
+</div>
+<div class="hero-carousel-controls" aria-label="Controles del carrusel" hidden>
+  <button class="hero-page" type="button" data-hero-page="0" aria-label="Mostrar hero original" aria-pressed="true"></button>
+  <button class="hero-page" type="button" data-hero-page="1" aria-label="Mostrar nueva pizza Bristol" aria-pressed="false"></button>
+  <button class="hero-toggle" type="button" aria-label="Pausar carrusel">Ⅱ</button>
 </div>
 </header>
 <main>
